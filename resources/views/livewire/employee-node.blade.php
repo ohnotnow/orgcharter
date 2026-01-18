@@ -6,7 +6,7 @@
     {{-- Employee card - this is the draggable item --}}
     <div
         wire:sort:item="{{ $employee->id }}"
-        class="flex items-center gap-3 p-3 rounded-lg border-2 border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-700 shadow-sm"
+        class="flex items-center gap-3 p-3 mt-2 rounded-lg border-2 border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-700 shadow-sm"
     >
         {{-- Drag Handle --}}
         <div wire:sort:handle class="cursor-grab text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">
@@ -45,7 +45,7 @@
     <div
         wire:sort="sortEmployee"
         wire:sort:group="employees"
-        class="flex flex-col gap-2 pt-2 empty:pt-0"
+        class="space-y-2"
     >
         @forelse($this->directReports as $report)
             <livewire:employee-node

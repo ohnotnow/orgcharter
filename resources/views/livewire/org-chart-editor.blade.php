@@ -20,7 +20,6 @@
         <div
             wire:sort="sortEmployee"
             wire:sort:group="employees"
-            wire:transition
             class="flex flex-col gap-3 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors p-2"
         >
             @foreach($this->rootEmployees as $employee)
