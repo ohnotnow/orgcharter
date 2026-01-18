@@ -16,7 +16,12 @@
             No employees found. Add a root employee to get started.
         </flux:callout>
     @else
-        <div class="space-y-2" wire:sort="sortEmployee(null)" wire:sort:group="employees">
+        <div
+            class="space-y-2 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors"
+            x-data="{ managerId: null }"
+            x-on:drop.prevent="$wire.moveEmployee($event.dataTransfer.getData('employeeId'), managerId)"
+            x-on:dragover.prevent
+        >
             @foreach($this->employees as $employee)
                 @include('livewire.partials.employee-node', ['employee' => $employee, 'depth' => 0])
             @endforeach

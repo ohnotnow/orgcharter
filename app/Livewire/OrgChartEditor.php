@@ -37,9 +37,22 @@ class OrgChartEditor extends Component
         return Employee::getTree();
     }
 
-    public function sortEmployee(?int $newManagerId, $employeeId, $position): void
+    public function sortEmployee($employeeId, $position, $config = []): void
     {
+        info('sortEmployee called', [
+            'employeeId' => $employeeId,
+            'position' => $position,
+            'config' => $config,
+        ]);
+
         $employee = Employee::findOrFail($employeeId);
+        $newManagerId = $config['managerId'] ?? $employee->reports_to_id;
+
+        info('Parsed values', [
+            'employee' => $employee->name,
+            'currentManagerId' => $employee->reports_to_id,
+            'newManagerId' => $newManagerId,
+        ]);
 
         if ($newManagerId !== $employee->reports_to_id) {
             $newManager = $newManagerId ? Employee::find($newManagerId) : null;
@@ -61,6 +74,48 @@ class OrgChartEditor extends Component
         array_splice($siblings, $position, 0, [$employee->id]);
 
         Employee::reorderSiblings($siblings);
+
+        info('Reordered siblings', [
+            'newOrder' => $siblings,
+        ]);
+
+        unset($this->employees);
+    }
+
+    public function moveEmployee($employeeId, $newManagerId): void
+    {
+        info('moveEmployee called', [
+            'employeeId' => $employeeId,
+            'newManagerId' => $newManagerId,
+        ]);
+
+        $employee = Employee::findOrFail($employeeId);
+
+        // Don't move to self
+        if ($employee->id == $newManagerId) {
+            info('Cannot move employee to be their own manager');
+
+            return;
+        }
+
+        // Don't move to descendant (would create cycle)
+        if ($newManagerId) {
+            $newManager = Employee::find($newManagerId);
+            if ($newManager && $employee->isAncestorOf($newManager)) {
+                info('Cannot move employee to their own descendant');
+
+                return;
+            }
+        }
+
+        $employee->reports_to_id = $newManagerId;
+        $employee->sort_order = Employee::where('reports_to_id', $newManagerId)->max('sort_order') + 1;
+        $employee->save();
+
+        info('Employee moved successfully', [
+            'employee' => $employee->name,
+            'newManagerId' => $newManagerId,
+        ]);
 
         unset($this->employees);
     }
