@@ -21,7 +21,7 @@
             wire:sort="sortEmployee"
             wire:sort:group="employees"
             wire:transition
-            class="space-y-2 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors p-2"
+            class="flex flex-col gap-3 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors p-2"
         >
             @foreach($this->rootEmployees as $employee)
                 <livewire:employee-node
@@ -34,7 +34,7 @@
     @endif
 
     {{-- Edit Modal --}}
-    <flux:modal wire:model="showEditModal" class="max-w-md">
+    <flux:modal wire:model="showEditModal" variant="flyout">
         <div class="space-y-6">
             <flux:heading size="lg">Edit Employee</flux:heading>
 
@@ -53,7 +53,7 @@
     </flux:modal>
 
     {{-- Add Modal --}}
-    <flux:modal wire:model="showAddModal" class="max-w-md">
+    <flux:modal wire:model="showAddModal" variant="flyout">
         <div class="space-y-6">
             <flux:heading size="lg">Add New Employee</flux:heading>
 
@@ -72,7 +72,7 @@
     </flux:modal>
 
     {{-- Delete Confirmation Modal --}}
-    <flux:modal wire:model="showDeleteModal" class="max-w-sm">
+    <flux:modal wire:model="showDeleteModal" variant="flyout">
         <div class="space-y-6">
             <flux:heading size="lg">Delete Employee</flux:heading>
 
