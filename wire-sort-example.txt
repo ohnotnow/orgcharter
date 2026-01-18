@@ -121,4 +121,26 @@ wire:sort:ignore
 
 This directive has no modifiers.
 
+---------
+
+# Comments on Caleb Porzio's new Livewire v4 Laracasts Series
+
+Keep The UI Feeling Instant (RenderList + Async)
+
+By default a Livewire action will trigger a re-render of the component, which can feel weird for the user: they drag something, then the list visually snaps back and then reorders after the response. That’s why you want renderList for optimistic updates — the UI was already rearranged by the browser, and renderList tells Livewire to respect that client state rather than trying to overwrite it.
+
+Also use async so multiple sort requests can be sent in parallel without blocking each other. That’s especially useful on slow networks.
+
+<div wire:sort="handleSort renderList async">
+  ...
+</div>
+
+With renderList + async you get a smooth, responsive experience: the user drags, the UI updates instantly, requests fire in the background, and nothing blocks the rest of the page.
+Persisting The Preference
+
+Final Notes
+
+You get a lot out of very little: wire:sort on the container, wire:sort:item on each element, wire:sort:handle for drag handles, wire:sort:ignore for exempt elements, a handleSort method that accepts ($item, $position), and the optional renderList and async modifiers for smooth UX. You can nest sorts, move items between groups, build Kanban boards, or reorder table rows the same way — the building blocks are the same.
+
+I hope you dig this as much as I do. It’s simple, fast, and powerful — a tiny API that unlocks a lot.
 

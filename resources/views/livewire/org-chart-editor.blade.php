@@ -11,19 +11,23 @@
         </div>
     </div>
 
-    @if($this->employees->isEmpty())
+    @if($this->rootEmployees->isEmpty())
         <flux:callout variant="warning">
             No employees found. Add a root employee to get started.
         </flux:callout>
     @else
+        {{-- Root-level drop zone --}}
         <div
-            class="space-y-2 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors"
-            x-data="{ managerId: null }"
-            x-on:drop.prevent="$wire.moveEmployee($event.dataTransfer.getData('employeeId'), managerId)"
-            x-on:dragover.prevent
+            wire:sort="sortEmployee renderList async"
+            wire:sort:group="employees"
+            class="space-y-2 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors p-2"
         >
-            @foreach($this->employees as $employee)
-                @include('livewire.partials.employee-node', ['employee' => $employee, 'depth' => 0])
+            @foreach($this->rootEmployees as $employee)
+                <livewire:employee-node
+                    :employee="$employee"
+                    :depth="0"
+                    :key="'node-'.$employee->id"
+                />
             @endforeach
         </div>
     @endif

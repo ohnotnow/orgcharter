@@ -6,6 +6,7 @@ use App\Models\Employee;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
@@ -32,94 +33,39 @@ class OrgChartEditor extends Component
     public string $formEmail = '';
 
     #[Computed]
-    public function employees(): Collection
+    public function rootEmployees(): Collection
     {
-        return Employee::getTree();
+        return Employee::roots()->orderBy('sort_order')->get();
     }
 
-    public function sortEmployee($employeeId, $position, $config = []): void
+    /**
+     * Handle sort for root-level container (employees becoming roots).
+     */
+    public function sortEmployee($employeeId, $position): void
     {
-        info('sortEmployee called', [
-            'employeeId' => $employeeId,
-            'position' => $position,
-            'config' => $config,
-        ]);
-
         $employee = Employee::findOrFail($employeeId);
-        $newManagerId = $config['managerId'] ?? $employee->reports_to_id;
 
-        info('Parsed values', [
-            'employee' => $employee->name,
-            'currentManagerId' => $employee->reports_to_id,
-            'newManagerId' => $newManagerId,
-        ]);
-
-        if ($newManagerId !== $employee->reports_to_id) {
-            $newManager = $newManagerId ? Employee::find($newManagerId) : null;
-
-            if ($newManager && $employee->isAncestorOf($newManager)) {
-                return;
-            }
-
-            $employee->reports_to_id = $newManagerId;
+        // Update to root if not already
+        if ($employee->reports_to_id !== null) {
+            $employee->reports_to_id = null;
             $employee->save();
         }
 
-        $siblings = Employee::where('reports_to_id', $newManagerId)
+        // Reorder root siblings
+        $siblings = Employee::roots()
             ->where('id', '!=', $employee->id)
             ->orderBy('sort_order')
             ->pluck('id')
             ->toArray();
 
         array_splice($siblings, $position, 0, [$employee->id]);
-
         Employee::reorderSiblings($siblings);
 
-        info('Reordered siblings', [
-            'newOrder' => $siblings,
-        ]);
-
-        unset($this->employees);
+        unset($this->rootEmployees);
+        $this->dispatch('employee-moved');
     }
 
-    public function moveEmployee($employeeId, $newManagerId): void
-    {
-        info('moveEmployee called', [
-            'employeeId' => $employeeId,
-            'newManagerId' => $newManagerId,
-        ]);
-
-        $employee = Employee::findOrFail($employeeId);
-
-        // Don't move to self
-        if ($employee->id == $newManagerId) {
-            info('Cannot move employee to be their own manager');
-
-            return;
-        }
-
-        // Don't move to descendant (would create cycle)
-        if ($newManagerId) {
-            $newManager = Employee::find($newManagerId);
-            if ($newManager && $employee->isAncestorOf($newManager)) {
-                info('Cannot move employee to their own descendant');
-
-                return;
-            }
-        }
-
-        $employee->reports_to_id = $newManagerId;
-        $employee->sort_order = Employee::where('reports_to_id', $newManagerId)->max('sort_order') + 1;
-        $employee->save();
-
-        info('Employee moved successfully', [
-            'employee' => $employee->name,
-            'newManagerId' => $newManagerId,
-        ]);
-
-        unset($this->employees);
-    }
-
+    #[On('open-edit-modal')]
     public function openEditModal(int $employeeId): void
     {
         $employee = Employee::findOrFail($employeeId);
@@ -149,9 +95,11 @@ class OrgChartEditor extends Component
         ]);
 
         $this->closeModals();
-        unset($this->employees);
+        unset($this->rootEmployees);
+        $this->dispatch('employee-updated');
     }
 
+    #[On('open-add-modal')]
     public function openAddModal(?int $managerId): void
     {
         $this->addingToManagerId = $managerId;
@@ -183,9 +131,11 @@ class OrgChartEditor extends Component
         ]);
 
         $this->closeModals();
-        unset($this->employees);
+        unset($this->rootEmployees);
+        $this->dispatch('employee-updated');
     }
 
+    #[On('open-delete-modal')]
     public function openDeleteModal(int $employeeId): void
     {
         $this->deletingEmployeeId = $employeeId;
@@ -202,7 +152,8 @@ class OrgChartEditor extends Component
         $employee->delete();
 
         $this->closeModals();
-        unset($this->employees);
+        unset($this->rootEmployees);
+        $this->dispatch('employee-updated');
     }
 
     public function closeModals(): void
