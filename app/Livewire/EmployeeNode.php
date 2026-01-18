@@ -25,8 +25,9 @@ class EmployeeNode extends Component
     {
         // Tailwind safelist in template: pl-0 pl-4 pl-8 pl-12 pl-16 pl-20 pl-24
         $classes = ['pl-0', 'pl-4', 'pl-8', 'pl-12', 'pl-16', 'pl-20', 'pl-24'];
+        $depth = $this->employee->getDepth();
 
-        return $classes[min($this->depth, 6)];
+        return $classes[min($depth, 6)];
     }
 
     /**
@@ -102,9 +103,10 @@ class EmployeeNode extends Component
 
     #[On('employee-moved')]
     #[On('employee-updated')]
-    public function refreshDirectReports(): void
+    public function refresh(): void
     {
         unset($this->directReports);
+        unset($this->paddingClass);
         $this->employee->refresh();
     }
 

@@ -89,6 +89,22 @@ class Employee extends Model
     }
 
     /**
+     * Get the depth of this employee in the tree (0 = root).
+     */
+    public function getDepth(): int
+    {
+        $depth = 0;
+        $current = $this->reportsTo;
+
+        while ($current) {
+            $depth++;
+            $current = $current->reportsTo;
+        }
+
+        return $depth;
+    }
+
+    /**
      * Check if this employee is an ancestor of another employee.
      */
     public function isAncestorOf(Employee $employee): bool
