@@ -41,16 +41,18 @@ class OrgChartEditor extends Component
     {
         $employee = Employee::findOrFail($employeeId);
 
-        $newManagerId = $groupId === 'root' ? null : (int) str_replace('manager-', '', $groupId);
+        if ($groupId !== null) {
+            $newManagerId = $groupId === 'root' ? null : (int) str_replace('manager-', '', $groupId);
 
-        if ($newManagerId !== $employee->reports_to_id) {
-            $newManager = $newManagerId ? Employee::find($newManagerId) : null;
+            if ($newManagerId !== $employee->reports_to_id) {
+                $newManager = $newManagerId ? Employee::find($newManagerId) : null;
 
-            if ($newManager && $employee->isAncestorOf($newManager)) {
-                return;
+                if ($newManager && $employee->isAncestorOf($newManager)) {
+                    return;
+                }
+
+                $employee->reports_to_id = $newManagerId;
             }
-
-            $employee->reports_to_id = $newManagerId;
         }
 
         $siblings = Employee::where('reports_to_id', $employee->reports_to_id)
