@@ -1,12 +1,12 @@
+{{-- Tailwind safelist: pl-0 pl-4 pl-8 pl-12 pl-16 pl-20 pl-24 --}}
 <div
     wire:key="employee-{{ $employee->id }}"
-    class="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
-    style="margin-left: {{ $depth * 1.5 }}rem;"
+    class="{{ $this->paddingClass }}"
 >
     {{-- Employee card - this is the draggable item --}}
     <div
         wire:sort:item="{{ $employee->id }}"
-        class="flex items-center gap-3 p-3"
+        class="flex items-center gap-3 p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800"
     >
         {{-- Drag Handle --}}
         <div wire:sort:handle class="cursor-grab text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">
@@ -45,7 +45,7 @@
     <div
         wire:sort="sortEmployee"
         wire:sort:group="employees"
-        class="pb-2 space-y-2 min-h-[40px] mx-2 mb-2 border-2 border-dashed border-transparent rounded-lg transition-colors hover:border-zinc-300 dark:hover:border-zinc-600"
+        class="mt-1 space-y-1 min-h-[20px]"
     >
         @forelse($this->directReports as $report)
             <livewire:employee-node
@@ -54,9 +54,7 @@
                 :key="'node-'.$report->id"
             />
         @empty
-            <flux:text size="xs" class="text-center py-2 text-zinc-400">
-                Drop here to add direct report
-            </flux:text>
+            {{-- Empty state hidden unless dragging - could add visual hint later --}}
         @endforelse
     </div>
 </div>

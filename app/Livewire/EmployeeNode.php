@@ -20,6 +20,15 @@ class EmployeeNode extends Component
         return $this->employee->directReports()->orderBy('sort_order')->get();
     }
 
+    #[Computed]
+    public function paddingClass(): string
+    {
+        // Tailwind safelist in template: pl-0 pl-4 pl-8 pl-12 pl-16 pl-20 pl-24
+        $classes = ['pl-0', 'pl-4', 'pl-8', 'pl-12', 'pl-16', 'pl-20', 'pl-24'];
+
+        return $classes[min($this->depth, 6)];
+    }
+
     /**
      * Handle sort event when an employee is dropped into this container.
      * Because this component owns the container, $this->employee is the destination manager.
