@@ -37,25 +37,22 @@ class OrgChartEditor extends Component
         return Employee::getTree();
     }
 
-    public function sortEmployee($employeeId, $position, $groupId = null): void
+    public function sortEmployee(?int $newManagerId, $employeeId, $position): void
     {
         $employee = Employee::findOrFail($employeeId);
 
-        if ($groupId !== null) {
-            $newManagerId = $groupId === 'root' ? null : (int) str_replace('manager-', '', $groupId);
+        if ($newManagerId !== $employee->reports_to_id) {
+            $newManager = $newManagerId ? Employee::find($newManagerId) : null;
 
-            if ($newManagerId !== $employee->reports_to_id) {
-                $newManager = $newManagerId ? Employee::find($newManagerId) : null;
-
-                if ($newManager && $employee->isAncestorOf($newManager)) {
-                    return;
-                }
-
-                $employee->reports_to_id = $newManagerId;
+            if ($newManager && $employee->isAncestorOf($newManager)) {
+                return;
             }
+
+            $employee->reports_to_id = $newManagerId;
+            $employee->save();
         }
 
-        $siblings = Employee::where('reports_to_id', $employee->reports_to_id)
+        $siblings = Employee::where('reports_to_id', $newManagerId)
             ->where('id', '!=', $employee->id)
             ->orderBy('sort_order')
             ->pluck('id')
@@ -65,7 +62,6 @@ class OrgChartEditor extends Component
 
         Employee::reorderSiblings($siblings);
 
-        $employee->save();
         unset($this->employees);
     }
 

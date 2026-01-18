@@ -16,7 +16,7 @@
             No employees found. Add a root employee to get started.
         </flux:callout>
     @else
-        <div class="space-y-2" wire:sort="sortEmployee" wire:sort:group="root">
+        <div class="space-y-2" wire:sort="sortEmployee(null)" wire:sort:group="employees">
             @foreach($this->employees as $employee)
                 @include('livewire.partials.employee-node', ['employee' => $employee, 'depth' => 0])
             @endforeach

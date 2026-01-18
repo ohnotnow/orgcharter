@@ -42,8 +42,8 @@
     @if($employee->directReports->isNotEmpty())
         <div
             class="pb-2 space-y-2"
-            wire:sort="sortEmployee"
-            wire:sort:group="manager-{{ $employee->id }}"
+            wire:sort="sortEmployee({{ $employee->id }})"
+            wire:sort:group="employees"
         >
             @foreach($employee->directReports as $report)
                 @include('livewire.partials.employee-node', ['employee' => $report, 'depth' => $depth + 1])
