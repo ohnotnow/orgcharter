@@ -43,7 +43,7 @@
 
     {{-- Drop zone for direct reports --}}
     <div
-        wire:sort="sortEmployee renderList async"
+        wire:sort="sortEmployee"
         wire:sort:group="employees"
         class="pb-2 space-y-2 min-h-[40px] mx-2 mb-2 border-2 border-dashed border-transparent rounded-lg transition-colors hover:border-zinc-300 dark:hover:border-zinc-600"
     >

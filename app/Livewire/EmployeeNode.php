@@ -26,23 +26,47 @@ class EmployeeNode extends Component
      */
     public function sortEmployee($employeeId, $position): void
     {
+        info('EmployeeNode::sortEmployee called', [
+            'employeeId' => $employeeId,
+            'position' => $position,
+            'destinationManagerId' => $this->employee->id,
+            'destinationManagerName' => $this->employee->name,
+        ]);
+
         $employee = Employee::findOrFail($employeeId);
+
+        info('Found employee to move', [
+            'name' => $employee->name,
+            'currentManagerId' => $employee->reports_to_id,
+        ]);
+
         $destinationManagerId = $this->employee->id;
 
         // Prevent moving to self
         if ($employee->id === $destinationManagerId) {
+            info('BLOCKED: Cannot move to self');
+
             return;
         }
 
         // Prevent cycle (can't move to own descendant)
         if ($employee->isAncestorOf($this->employee)) {
+            info('BLOCKED: Cannot move to own descendant');
+
             return;
         }
 
         // Update manager if different
         if ($employee->reports_to_id !== $destinationManagerId) {
+            info('Updating manager', [
+                'from' => $employee->reports_to_id,
+                'to' => $destinationManagerId,
+            ]);
             $employee->reports_to_id = $destinationManagerId;
             $employee->save();
+            info('Manager updated and saved');
+        } else {
+            info('Same manager, just reordering');
         }
 
         // Reorder siblings at destination
@@ -53,7 +77,14 @@ class EmployeeNode extends Component
             ->toArray();
 
         array_splice($siblings, $position, 0, [$employee->id]);
+
+        info('Reordering siblings', [
+            'newOrder' => $siblings,
+        ]);
+
         Employee::reorderSiblings($siblings);
+
+        info('Reorder complete, dispatching employee-moved');
 
         // Clear computed cache and notify other components
         unset($this->directReports);

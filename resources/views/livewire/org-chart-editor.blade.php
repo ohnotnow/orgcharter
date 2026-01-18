@@ -18,7 +18,7 @@
     @else
         {{-- Root-level drop zone --}}
         <div
-            wire:sort="sortEmployee renderList async"
+            wire:sort="sortEmployee"
             wire:sort:group="employees"
             class="space-y-2 min-h-[50px] border-2 border-dashed border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 rounded-lg transition-colors p-2"
         >

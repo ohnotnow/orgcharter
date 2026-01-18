@@ -43,12 +43,28 @@ class OrgChartEditor extends Component
      */
     public function sortEmployee($employeeId, $position): void
     {
+        info('OrgChartEditor::sortEmployee (ROOT) called', [
+            'employeeId' => $employeeId,
+            'position' => $position,
+        ]);
+
         $employee = Employee::findOrFail($employeeId);
+
+        info('Found employee for root move', [
+            'name' => $employee->name,
+            'currentManagerId' => $employee->reports_to_id,
+        ]);
 
         // Update to root if not already
         if ($employee->reports_to_id !== null) {
+            info('Making employee a root (was under manager)', [
+                'previousManagerId' => $employee->reports_to_id,
+            ]);
             $employee->reports_to_id = null;
             $employee->save();
+            info('Saved as root');
+        } else {
+            info('Already a root, just reordering');
         }
 
         // Reorder root siblings
@@ -59,7 +75,14 @@ class OrgChartEditor extends Component
             ->toArray();
 
         array_splice($siblings, $position, 0, [$employee->id]);
+
+        info('Reordering root siblings', [
+            'newOrder' => $siblings,
+        ]);
+
         Employee::reorderSiblings($siblings);
+
+        info('Root reorder complete, dispatching employee-moved');
 
         unset($this->rootEmployees);
         $this->dispatch('employee-moved');
