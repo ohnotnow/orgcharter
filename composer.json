@@ -17,6 +17,7 @@
         "laravel/tinker": "^2.10.1",
         "livewire/flux": "*",
         "livewire/flux-pro": "*",
+        "livewire/livewire": "^4.0",
         "socialiteproviders/keycloak": "*"
     },
     "require-dev": {

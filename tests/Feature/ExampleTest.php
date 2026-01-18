@@ -1,7 +1,10 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
+use App\Livewire\OrgChartEditor;
+use Livewire\Livewire;
 
-    $response->assertStatus(200);
+test('the application loads the org chart component', function () {
+    Livewire::test(OrgChartEditor::class)
+        ->assertSuccessful()
+        ->assertSee('Organisation Chart');
 });
