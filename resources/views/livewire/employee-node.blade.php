@@ -45,7 +45,7 @@
     <div
         wire:sort="sortEmployee"
         wire:sort:group="employees"
-        class="flex flex-col gap-2"
+        class="flex flex-col gap-2 pt-2 empty:pt-0"
     >
         @forelse($this->directReports as $report)
             <livewire:employee-node
